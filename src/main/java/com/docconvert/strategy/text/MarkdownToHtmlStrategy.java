@@ -102,6 +102,7 @@ public class MarkdownToHtmlStrategy implements ConversionStrategy {
                     <meta name="viewport" content="width=device-width, initial-scale=1.0">
                     <style>
                         body { font-family: 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif; line-height: 1.6; padding: 20px; max-width: 800px; margin: 0 auto; }
+                        a { color: #1a73e8; text-decoration: underline; }
                         pre { background-color: #f4f4f4; padding: 10px; border-radius: 4px; overflow-x: auto; }
                         code { background-color: #f4f4f4; padding: 2px 4px; border-radius: 2px; }
                         table { border-collapse: collapse; width: 100%%; }

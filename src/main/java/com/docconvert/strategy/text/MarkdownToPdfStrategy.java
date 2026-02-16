@@ -75,6 +75,7 @@ public class MarkdownToPdfStrategy implements ConversionStrategy {
                     <meta charset="UTF-8"/>
                     <style>
                         body { font-family: 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif; line-height: 1.6; padding: 20px; }
+                        a { color: #1a73e8; text-decoration: underline; }
                         pre { background-color: #f4f4f4; padding: 10px; overflow-x: auto; }
                         code { background-color: #f4f4f4; padding: 2px 4px; }
                         table { border-collapse: collapse; width: 100%%; }
