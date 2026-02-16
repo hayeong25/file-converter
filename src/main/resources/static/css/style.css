@@ -24,11 +24,12 @@ body {
     justify-content: center;
     gap: 24px;
     width: 100%;
-    max-width: 740px;
+    max-width: 920px;
     padding: 24px 16px;
 }
 
-.ad-left {
+.ad-left,
+.ad-right {
     flex-shrink: 0;
     width: 160px;
     min-height: 600px;
@@ -329,7 +330,8 @@ footer p {
 
 /* ===== Responsive ===== */
 @media (max-width: 768px) {
-    .ad-left {
+    .ad-left,
+    .ad-right {
         display: none;
     }
 
