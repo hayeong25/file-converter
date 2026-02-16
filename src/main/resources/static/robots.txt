@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://file-converter-43eh.onrender.com/sitemap.xml

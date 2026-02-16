@@ -50,7 +50,7 @@ header {
 }
 
 header h1 {
-    font-size: 28px;
+    font-size: 22px;
     font-weight: 700;
     color: #1a1a2e;
     letter-spacing: -0.5px;
@@ -312,6 +312,13 @@ header h1 {
     line-height: 1.5;
 }
 
+/* ===== SEO Description ===== */
+.seo-description {
+    margin-top: 4px;
+    font-size: 13px;
+    color: #9ca3af;
+}
+
 /* ===== Footer ===== */
 footer {
     text-align: center;
@@ -321,6 +328,32 @@ footer {
 footer p {
     font-size: 12px;
     color: #9ca3af;
+}
+
+.seo-links {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.seo-links h2 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #9ca3af;
+    margin-bottom: 8px;
+}
+
+.seo-links ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 12px;
+}
+
+.seo-links li {
+    font-size: 11px;
+    color: #b0b7c3;
 }
 
 /* ===== Utility ===== */
@@ -355,6 +388,6 @@ footer p {
     }
 
     header h1 {
-        font-size: 24px;
+        font-size: 18px;
     }
 }
