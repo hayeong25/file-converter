@@ -1,7 +1,6 @@
 package com.docconvert.controller;
 
 import com.docconvert.model.ConversionException;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -13,7 +12,6 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
  * <p>ConversionException, MaxUploadSizeExceededException 및 기타 예외를
  * 적절한 HTTP 상태 코드와 ErrorResponse로 변환한다.</p>
  */
-@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -25,8 +23,6 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(ConversionException.class)
     public ResponseEntity<ErrorResponse> handleConversionException(ConversionException e) {
-        log.warn("Conversion error [{}]: {}", e.getErrorCode(), e.getDetail());
-
         HttpStatus status = mapToHttpStatus(e.getErrorCode());
         ErrorResponse response = ErrorResponse.builder()
                 .errorCode(e.getErrorCode())
@@ -44,8 +40,6 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException e) {
-        log.warn("Upload size exceeded: {}", e.getMessage());
-
         ErrorResponse response = ErrorResponse.builder()
                 .errorCode(ConversionException.FILE_TOO_LARGE)
                 .message("File upload size exceeds the maximum allowed limit")
@@ -62,8 +56,6 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGenericException(Exception e) {
-        log.error("Unexpected error: {}", e.getMessage(), e);
-
         ErrorResponse response = ErrorResponse.builder()
                 .errorCode("INTERNAL_ERROR")
                 .message("An unexpected error occurred")

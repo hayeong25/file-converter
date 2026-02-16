@@ -3,12 +3,10 @@ package com.docconvert.service;
 import com.docconvert.model.ConversionException;
 import com.docconvert.util.TempFileManager;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
 
@@ -16,7 +14,6 @@ import java.util.UUID;
  * 업로드된 파일을 임시 경로에 저장하고 관리하는 서비스.
  * <p>파일명 무독화(UUID 사용)와 Path Traversal 방지를 수행한다.</p>
  */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class FileStorageService {
@@ -43,7 +40,6 @@ public class FileStorageService {
             }
 
             file.transferTo(tempFile);
-            log.debug("File stored: {} ({} bytes)", tempFile, file.getSize());
             return tempFile;
         } catch (IOException e) {
             throw new ConversionException(ConversionException.CONVERSION_FAILED,

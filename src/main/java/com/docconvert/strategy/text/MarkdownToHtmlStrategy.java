@@ -6,7 +6,6 @@ import com.docconvert.model.FileFormat;
 import com.docconvert.service.EncodingDetectionService;
 import com.docconvert.strategy.ConversionStrategy;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import com.vladsch.flexmark.ext.gfm.strikethrough.StrikethroughExtension;
@@ -29,7 +28,6 @@ import java.util.List;
  * <p>flexmark-java를 사용하여 CommonMark + GFM 마크다운을 HTML로 변환한다.
  * 인코딩을 자동 감지하여 CJK 텍스트 깨짐을 방지한다.</p>
  */
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class MarkdownToHtmlStrategy implements ConversionStrategy {
@@ -62,7 +60,6 @@ public class MarkdownToHtmlStrategy implements ConversionStrategy {
             String fullHtml = wrapInHtmlDocument(html);
 
             Files.writeString(target, fullHtml, StandardCharsets.UTF_8);
-            log.info("Markdown converted to HTML: {} -> {}", source, target);
         } catch (ConversionException e) {
             throw e;
         } catch (IOException e) {

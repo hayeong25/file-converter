@@ -5,7 +5,6 @@ import com.docconvert.model.ConversionOptions;
 import com.docconvert.model.FileFormat;
 import com.docconvert.strategy.ConversionStrategy;
 import com.docconvert.util.ConversionUtils;
-import lombok.extern.slf4j.Slf4j;
 import org.jodconverter.core.DocumentConverter;
 import org.jodconverter.core.document.DefaultDocumentFormatRegistry;
 import org.jodconverter.core.document.DocumentFormat;
@@ -23,7 +22,6 @@ import java.util.Set;
  * PDF → DOCX, XLS → XLSX, ODS → XLSX, XLSX/XLS → PDF 변환을 지원한다.
  * LibreOffice 프로세스 크래시 시 최대 2회 재시도를 수행한다.</p>
  */
-@Slf4j
 @Component
 public class LibreOfficeConversionStrategy implements ConversionStrategy {
 
@@ -110,8 +108,6 @@ public class LibreOfficeConversionStrategy implements ConversionStrategy {
             try {
                 if (attempt > 0) {
                     long backoffMs = INITIAL_BACKOFF_MS * (1L << (attempt - 1));
-                    log.warn("Retrying LibreOffice conversion (attempt {}/{}), backoff {}ms",
-                            attempt + 1, MAX_RETRIES + 1, backoffMs);
                     Thread.sleep(backoffMs);
                 }
 
@@ -120,11 +116,9 @@ public class LibreOfficeConversionStrategy implements ConversionStrategy {
                         .as(targetDocFormat)
                         .execute();
 
-                log.info("LibreOffice conversion completed: {} -> {}", source, target);
                 return;
             } catch (OfficeException e) {
                 lastException = e;
-                log.warn("LibreOffice conversion attempt {} failed: {}", attempt + 1, e.getMessage());
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 throw new ConversionException(ConversionException.CONVERSION_FAILED,

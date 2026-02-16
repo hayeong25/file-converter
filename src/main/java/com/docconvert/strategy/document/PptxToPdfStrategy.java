@@ -6,7 +6,6 @@ import com.docconvert.model.FileFormat;
 import com.docconvert.strategy.ConversionStrategy;
 import com.docconvert.strategy.text.HtmlToPdfStrategy;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.xslf.usermodel.XMLSlideShow;
 import org.apache.poi.xslf.usermodel.XSLFSlide;
 import org.springframework.core.annotation.Order;
@@ -40,7 +39,6 @@ import javax.imageio.ImageIO;
  * Graphics2D의 drawString 호출을 인터셉트하여 CJK 문자를 표시할 수 없는
  * 폰트를 시스템 CJK 폰트로 교체한다.</p>
  */
-@Slf4j
 @Component
 @Order(0)
 @RequiredArgsConstructor
@@ -81,7 +79,6 @@ public class PptxToPdfStrategy implements ConversionStrategy {
 
             htmlToPdfStrategy.convertHtmlStringToPdf(html, target, source.toUri().toString());
 
-            log.info("PPTX converted to PDF ({} slides): {} -> {}", slides.size(), source, target);
         } catch (ConversionException e) {
             throw e;
         } catch (Exception e) {

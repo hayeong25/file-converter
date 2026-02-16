@@ -6,7 +6,6 @@ import com.docconvert.model.FileFormat;
 import com.docconvert.strategy.ConversionStrategy;
 import com.docconvert.strategy.text.HtmlToPdfStrategy;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.xwpf.usermodel.IBodyElement;
 import org.apache.poi.xwpf.usermodel.ParagraphAlignment;
@@ -36,7 +35,6 @@ import java.util.List;
  * OpenHTMLToPDF를 사용하여 PDF로 렌더링한다.
  * LibreOffice 없이 독립적으로 동작한다.</p>
  */
-@Slf4j
 @Component
 @Order(0)
 @RequiredArgsConstructor
@@ -63,7 +61,6 @@ public class DocxToPdfStrategy implements ConversionStrategy {
             String html = convertToHtml(document);
             htmlToPdfStrategy.convertHtmlStringToPdf(html, target, source.toUri().toString());
 
-            log.info("DOCX converted to PDF: {} -> {}", source, target);
         } catch (ConversionException e) {
             throw e;
         } catch (Exception e) {

@@ -5,7 +5,6 @@ import com.docconvert.model.ConversionOptions;
 import com.docconvert.model.FileFormat;
 import com.docconvert.strategy.ConversionStrategy;
 import com.docconvert.util.ConversionUtils;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import javax.imageio.IIOImage;
@@ -28,7 +27,6 @@ import java.util.Set;
  * <p>PNG, JPG, BMP, GIF, WEBP, TIFF 간의 변환을 지원한다.
  * Java ImageIO와 TwelveMonkeys 플러그인을 활용한다.</p>
  */
-@Slf4j
 @Component
 public class ImageConversionStrategy implements ConversionStrategy {
 
@@ -78,7 +76,6 @@ public class ImageConversionStrategy implements ConversionStrategy {
                 }
             }
 
-            log.info("Image converted: {} -> {}", source, target);
         } catch (ConversionException e) {
             throw e;
         } catch (IOException e) {
@@ -112,7 +109,6 @@ public class ImageConversionStrategy implements ConversionStrategy {
                             String.format("Image resolution %dx%d (%d pixels) exceeds maximum allowed %d pixels",
                                     width, height, pixelCount, MAX_PIXEL_COUNT));
                 }
-                log.debug("Image resolution validated: {}x{}", width, height);
             } finally {
                 reader.dispose();
             }

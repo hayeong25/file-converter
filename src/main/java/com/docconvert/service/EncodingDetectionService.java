@@ -2,7 +2,6 @@ package com.docconvert.service;
 
 import com.ibm.icu.text.CharsetDetector;
 import com.ibm.icu.text.CharsetMatch;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -18,7 +17,6 @@ import java.util.Arrays;
  * <p>텍스트 파일(TXT, CSV, MD, HTML 등)의 인코딩을 자동으로 감지하여
  * CJK 인코딩 깨짐을 방지한다.</p>
  */
-@Slf4j
 @Service
 public class EncodingDetectionService {
 
@@ -37,7 +35,6 @@ public class EncodingDetectionService {
             byte[] buffer = new byte[DETECTION_BUFFER_SIZE];
             int bytesRead = is.read(buffer);
             if (bytesRead <= 0) {
-                log.warn("Empty file, defaulting to UTF-8: {}", file);
                 return StandardCharsets.UTF_8;
             }
 
@@ -50,13 +47,9 @@ public class EncodingDetectionService {
             CharsetMatch match = detector.detect();
 
             if (match != null && match.getConfidence() >= 50) {
-                String charsetName = match.getName();
-                log.debug("Detected encoding: {} (confidence: {}) for file: {}",
-                        charsetName, match.getConfidence(), file);
-                return Charset.forName(charsetName);
+                return Charset.forName(match.getName());
             }
 
-            log.warn("Low confidence encoding detection for file: {}, defaulting to UTF-8", file);
             return StandardCharsets.UTF_8;
         }
     }

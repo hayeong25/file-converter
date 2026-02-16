@@ -2,7 +2,6 @@ package com.docconvert.util;
 
 import com.docconvert.model.ConversionException;
 import com.docconvert.model.FileFormat;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -15,7 +14,6 @@ import java.util.UUID;
  * 업로드된 파일의 유효성을 검증하는 컴포넌트.
  * <p>파일 크기, MIME 타입 교차 검증, 파일명 무독화, 빈 파일 검증 등을 수행한다.</p>
  */
-@Slf4j
 @Component
 public class FileValidator {
 

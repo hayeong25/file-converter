@@ -5,7 +5,6 @@ import com.docconvert.model.ConversionOptions;
 import com.docconvert.model.FileFormat;
 import com.docconvert.strategy.ConversionStrategy;
 import com.docconvert.util.ConversionUtils;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
 import org.apache.poi.ss.usermodel.Cell;
@@ -28,7 +27,6 @@ import java.nio.file.Path;
  * <p>Apache POI와 Commons CSV를 사용하며, UTF-8 BOM을 출력하여
  * Excel에서 한국어가 정상적으로 표시되도록 한다.</p>
  */
-@Slf4j
 @Component
 public class XlsxToCsvStrategy implements ConversionStrategy {
 
@@ -68,7 +66,6 @@ public class XlsxToCsvStrategy implements ConversionStrategy {
                 }
             }
 
-            log.info("XLSX/XLS converted to CSV: {} -> {}", source, target);
         } catch (ConversionException e) {
             throw e;
         } catch (IOException e) {

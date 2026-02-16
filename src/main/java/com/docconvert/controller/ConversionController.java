@@ -6,7 +6,6 @@ import com.docconvert.service.ConversionService;
 import com.docconvert.service.FileStorageService;
 import com.docconvert.strategy.ConversionStrategyFactory;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -30,7 +29,6 @@ import java.util.stream.Collectors;
  * 파일 변환 REST API 컨트롤러.
  * <p>파일 업로드 및 변환, 지원 포맷 조회 엔드포인트를 제공한다.</p>
  */
-@Slf4j
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
@@ -51,8 +49,6 @@ public class ConversionController {
     public ResponseEntity<StreamingResponseBody> convert(
             @RequestParam("file") MultipartFile file,
             @RequestParam("targetFormat") String targetFormat) {
-
-        log.info("Conversion request: {} -> {}", file.getOriginalFilename(), targetFormat);
 
         ConversionResult result = conversionService.convert(file, targetFormat);
 

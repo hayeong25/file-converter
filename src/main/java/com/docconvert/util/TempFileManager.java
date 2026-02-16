@@ -1,7 +1,6 @@
 package com.docconvert.util;
 
 import jakarta.annotation.PostConstruct;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -15,7 +14,6 @@ import java.util.stream.Stream;
  * 임시 파일 생성 및 정리를 관리하는 컴포넌트.
  * <p>변환 과정에서 생성되는 임시 파일의 라이프사이클을 관리한다.</p>
  */
-@Slf4j
 @Component
 public class TempFileManager {
 
@@ -37,11 +35,9 @@ public class TempFileManager {
     @PostConstruct
     public void init() throws IOException {
         Files.createDirectories(tempDir);
-        log.info("Temp directory initialized: {}", tempDir);
 
         if (cleanupOnStartup) {
             cleanupAll();
-            log.info("Startup cleanup completed");
         }
     }
 
@@ -69,9 +65,7 @@ public class TempFileManager {
         }
         try {
             Files.deleteIfExists(file);
-            log.debug("Cleaned up temp file: {}", file);
-        } catch (IOException e) {
-            log.warn("Failed to cleanup temp file: {}", file, e);
+        } catch (IOException ignored) {
         }
     }
 
@@ -84,9 +78,7 @@ public class TempFileManager {
         }
         try (Stream<Path> files = Files.list(tempDir)) {
             files.forEach(this::cleanup);
-            log.info("All temp files cleaned up from: {}", tempDir);
-        } catch (IOException e) {
-            log.warn("Failed to cleanup temp directory: {}", tempDir, e);
+        } catch (IOException ignored) {
         }
     }
 

@@ -6,8 +6,8 @@ import com.docconvert.model.FileFormat;
 import com.docconvert.service.EncodingDetectionService;
 import com.docconvert.strategy.ConversionStrategy;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
+import com.openhtmltopdf.util.XRLog;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.jsoup.Jsoup;
 import org.jsoup.helper.W3CDom;
 import org.jsoup.nodes.Document;
@@ -26,12 +26,15 @@ import java.nio.file.Path;
  * CJK 폰트 임베딩과 Latin Extended 폴백 폰트를 처리하여
  * 한국어 텍스트와 특수 라틴 문자(ō 등)가 정상 출력되도록 한다.</p>
  */
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class HtmlToPdfStrategy implements ConversionStrategy {
 
     private final EncodingDetectionService encodingDetectionService;
+
+    static {
+        XRLog.setLoggingEnabled(false);
+    }
 
     /** CSS font-family에서 사용하는 폰트 패밀리 이름 목록 */
     private static final String[] CSS_FONT_FAMILIES = {
@@ -88,7 +91,6 @@ public class HtmlToPdfStrategy implements ConversionStrategy {
             String html = Files.readString(source, encoding);
             convertHtmlStringToPdf(html, target, source.toUri().toString());
 
-            log.info("HTML converted to PDF: {} -> {}", source, target);
         } catch (ConversionException e) {
             throw e;
         } catch (Exception e) {
@@ -208,12 +210,8 @@ public class HtmlToPdfStrategy implements ConversionStrategy {
                 {"/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf", "700"}
         });
 
-        if (!cjkRegistered) {
-            log.warn("No CJK font found. CJK text may not render correctly in PDF.");
-        }
-        if (!latinRegistered) {
-            log.warn("No Latin fallback font found. Extended Latin characters (ō, ü, etc.) may not render correctly in PDF.");
-        }
+        // cjkRegistered, latinRegistered 값은 폰트 등록 여부를 나타냄
+        // 등록 실패 시에도 예외 없이 렌더링을 시도함
     }
 
     /**
@@ -236,10 +234,8 @@ public class HtmlToPdfStrategy implements ConversionStrategy {
                     builder.useFont(path.toFile(), family, weight,
                             PdfRendererBuilder.FontStyle.NORMAL, true);
                 }
-                log.debug("Registered font: {} (weight: {})", config[0], weight);
                 registered = true;
-            } catch (Exception e) {
-                log.warn("Failed to register font: {}", config[0], e);
+            } catch (Exception ignored) {
             }
         }
         return registered;

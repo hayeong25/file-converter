@@ -7,7 +7,6 @@ import com.docconvert.strategy.ConversionStrategy;
 import com.docconvert.strategy.text.HtmlToPdfStrategy;
 import com.docconvert.util.ConversionUtils;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
@@ -29,7 +28,6 @@ import java.util.Set;
  * OpenHTMLToPDF를 사용하여 PDF로 렌더링한다.
  * LibreOffice 없이 독립적으로 동작한다.</p>
  */
-@Slf4j
 @Component
 @Order(0)
 @RequiredArgsConstructor
@@ -75,7 +73,6 @@ public class XlsxToPdfStrategy implements ConversionStrategy {
             htmlToPdfStrategy.convertHtmlStringToPdf(
                     htmlBuilder.toString(), target, source.toUri().toString());
 
-            log.info("XLSX/XLS converted to PDF: {} -> {}", source, target);
         } catch (ConversionException e) {
             throw e;
         } catch (Exception e) {

@@ -1,7 +1,6 @@
 package com.docconvert.config;
 
 import jakarta.annotation.PreDestroy;
-import lombok.extern.slf4j.Slf4j;
 import org.jodconverter.core.DocumentConverter;
 import org.jodconverter.core.office.OfficeException;
 import org.jodconverter.core.office.OfficeManager;
@@ -17,7 +16,6 @@ import org.springframework.context.annotation.Configuration;
  * DocumentConverter 빈을 등록한다.
  * LibreOffice가 설치되어 있지 않아도 애플리케이션 기동에 실패하지 않는다.</p>
  */
-@Slf4j
 @Configuration
 public class LibreOfficeConfig {
 
@@ -45,7 +43,6 @@ public class LibreOfficeConfig {
     @Bean
     public DocumentConverter documentConverter() {
         if (!enabled) {
-            log.info("LibreOffice integration is disabled");
             return null;
         }
 
@@ -62,14 +59,11 @@ public class LibreOfficeConfig {
 
             officeManager = builder.build();
             officeManager.start();
-            log.info("LibreOffice OfficeManager started successfully");
 
             return LocalConverter.builder()
                     .officeManager(officeManager)
                     .build();
         } catch (Exception e) {
-            log.warn("LibreOffice is not available. Document conversion using LibreOffice will be disabled: {}",
-                    e.getMessage());
             officeManager = null;
             return null;
         }
@@ -83,9 +77,7 @@ public class LibreOfficeConfig {
         if (officeManager != null) {
             try {
                 officeManager.stop();
-                log.info("LibreOffice OfficeManager stopped");
-            } catch (OfficeException e) {
-                log.warn("Failed to stop LibreOffice OfficeManager: {}", e.getMessage());
+            } catch (OfficeException ignored) {
             }
         }
     }

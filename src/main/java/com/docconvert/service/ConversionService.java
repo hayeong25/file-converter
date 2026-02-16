@@ -9,7 +9,6 @@ import com.docconvert.strategy.ConversionStrategyFactory;
 import com.docconvert.util.FileValidator;
 import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -34,7 +33,6 @@ import java.util.concurrent.TimeoutException;
  * <p>입력 검증 → 임시 저장 → 체크섬 계산 → 전략 선택 → 변환 수행 →
  * 결과 검증 → 무결성 재검증의 전체 파이프라인을 관리한다.</p>
  */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ConversionService {
@@ -92,9 +90,6 @@ public class ConversionService {
 
             long fileSizeBytes = Files.size(targetFile);
             long conversionTimeMs = System.currentTimeMillis() - startTime;
-
-            log.info("Conversion completed: {} -> {} ({} bytes, {}ms)",
-                    validated.sourceFormat(), validated.targetFormat(), fileSizeBytes, conversionTimeMs);
 
             // sourceFile 정리 (targetFile은 컨트롤러에서 응답 후 정리)
             Path sourceToCleanup = sourceFile;
@@ -213,13 +208,11 @@ public class ConversionService {
         try {
             if (!conversionExecutor.awaitTermination(30, TimeUnit.SECONDS)) {
                 conversionExecutor.shutdownNow();
-                log.warn("Conversion executor did not terminate gracefully, forced shutdown");
             }
         } catch (InterruptedException e) {
             conversionExecutor.shutdownNow();
             Thread.currentThread().interrupt();
         }
-        log.info("Conversion executor shut down");
     }
 
     /**

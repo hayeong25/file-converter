@@ -7,7 +7,6 @@ import com.docconvert.service.EncodingDetectionService;
 import com.docconvert.strategy.ConversionStrategy;
 import com.docconvert.util.ConversionUtils;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.Charset;
@@ -19,7 +18,6 @@ import java.nio.file.Path;
  * <p>텍스트 내용의 인코딩을 자동 감지한 후 HTML로 래핑하고,
  * OpenHTMLToPDF를 사용하여 PDF로 렌더링한다.</p>
  */
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class TxtToPdfStrategy implements ConversionStrategy {
@@ -55,7 +53,6 @@ public class TxtToPdfStrategy implements ConversionStrategy {
             // HTML → PDF
             htmlToPdfStrategy.convertHtmlStringToPdf(html, target, source.toUri().toString());
 
-            log.info("TXT converted to PDF: {} -> {}", source, target);
         } catch (ConversionException e) {
             throw e;
         } catch (Exception e) {

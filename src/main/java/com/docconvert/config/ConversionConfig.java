@@ -1,7 +1,6 @@
 package com.docconvert.config;
 
 import jakarta.annotation.PostConstruct;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,7 +13,6 @@ import javax.xml.parsers.ParserConfigurationException;
  * 파일 변환 관련 보안 및 설정을 관리하는 Configuration 클래스.
  * <p>Zip Bomb 방지, XXE 방지 설정 등을 포함한다.</p>
  */
-@Slf4j
 @Configuration
 public class ConversionConfig {
 
@@ -26,7 +24,6 @@ public class ConversionConfig {
         // Zip Bomb 방지: 압축 해제 비율 제한
         ZipSecureFile.setMinInflateRatio(0.01);  // 압축률 1% 미만 거부
         ZipSecureFile.setMaxEntrySize(100_000_000); // 엔트리당 100MB
-        log.info("Zip security configured: minInflateRatio=0.01, maxEntrySize=100MB");
     }
 
     /**
@@ -53,7 +50,6 @@ public class ConversionConfig {
         factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
         factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
 
-        log.info("Secure DocumentBuilderFactory configured (XXE prevention enabled)");
         return factory;
     }
 }

@@ -6,7 +6,6 @@ import com.docconvert.model.FileFormat;
 import com.docconvert.service.EncodingDetectionService;
 import com.docconvert.strategy.ConversionStrategy;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
@@ -29,7 +28,6 @@ import java.nio.file.Path;
  * <p>Commons CSV와 Apache POI를 사용하며, 인코딩 자동 감지를 통해
  * CJK 인코딩 깨짐을 방지한다.</p>
  */
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class CsvToXlsxStrategy implements ConversionStrategy {
@@ -81,7 +79,6 @@ public class CsvToXlsxStrategy implements ConversionStrategy {
                 }
             }
 
-            log.info("CSV converted to XLSX: {} -> {}", source, target);
         } catch (ConversionException e) {
             throw e;
         } catch (IOException e) {
