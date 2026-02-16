@@ -7,6 +7,7 @@ import com.docconvert.model.FileFormat;
 import com.docconvert.strategy.ConversionStrategy;
 import com.docconvert.strategy.ConversionStrategyFactory;
 import com.docconvert.util.FileValidator;
+import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -192,6 +193,24 @@ public class ConversionService {
         } catch (NoSuchAlgorithmException e) {
             throw new RuntimeException("SHA-256 not available", e);
         }
+    }
+
+    /**
+     * 애플리케이션 종료 시 변환 스레드 풀을 안전하게 종료한다.
+     */
+    @PreDestroy
+    public void shutdown() {
+        conversionExecutor.shutdown();
+        try {
+            if (!conversionExecutor.awaitTermination(30, TimeUnit.SECONDS)) {
+                conversionExecutor.shutdownNow();
+                log.warn("Conversion executor did not terminate gracefully, forced shutdown");
+            }
+        } catch (InterruptedException e) {
+            conversionExecutor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
+        log.info("Conversion executor shut down");
     }
 
     /**
