@@ -28,4 +28,4 @@ ENV PORT=8080
 ENV JODCONVERTER_LOCAL_OFFICE_HOME=/usr/lib/libreoffice
 EXPOSE 8080
 
-ENTRYPOINT ["sh", "-c", "java -jar -Dserver.port=${PORT} -Djodconverter.local.office-home=${JODCONVERTER_LOCAL_OFFICE_HOME} app.jar"]
+ENTRYPOINT ["sh", "-c", "java -jar -Xmx256m -Dserver.port=${PORT} -Djodconverter.local.office-home=${JODCONVERTER_LOCAL_OFFICE_HOME} app.jar"]

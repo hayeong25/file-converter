@@ -1,5 +1,6 @@
 package com.docconvert.strategy.document;
 
+import com.docconvert.config.LazyDocumentConverter;
 import com.docconvert.model.ConversionException;
 import com.docconvert.model.ConversionOptions;
 import com.docconvert.model.FileFormat;
@@ -20,7 +21,9 @@ import java.util.Set;
  * LibreOffice(jodconverter)를 사용하여 문서 포맷 변환을 수행하는 전략.
  * <p>DOCX, DOC, PPTX, PPT, HWP, HWPX, RTF, ODT, ODP, EPUB → PDF 및
  * PDF → DOCX, XLS → XLSX, ODS → XLSX, XLSX/XLS → PDF 변환을 지원한다.
- * LibreOffice 프로세스 크래시 시 최대 2회 재시도를 수행한다.</p>
+ * LibreOffice 프로세스는 변환 요청 시에만 시작되며,
+ * 유휴 시간 초과 시 자동 종료되어 메모리를 절약한다.
+ * 프로세스 크래시 시 최대 2회 재시도를 수행한다.</p>
  */
 @Component
 public class LibreOfficeConversionStrategy implements ConversionStrategy {
@@ -67,11 +70,16 @@ public class LibreOfficeConversionStrategy implements ConversionStrategy {
             Map.entry(FileFormat.EPUB, "epub")
     );
 
-    private final DocumentConverter documentConverter;
+    private final LazyDocumentConverter lazyDocumentConverter;
 
+    /**
+     * LibreOfficeConversionStrategy 생성자.
+     *
+     * @param lazyDocumentConverter LibreOffice 지연 로딩 래퍼 (미설치 시 null)
+     */
     @Autowired
-    public LibreOfficeConversionStrategy(@Autowired(required = false) DocumentConverter documentConverter) {
-        this.documentConverter = documentConverter;
+    public LibreOfficeConversionStrategy(@Autowired(required = false) LazyDocumentConverter lazyDocumentConverter) {
+        this.lazyDocumentConverter = lazyDocumentConverter;
     }
 
     /**
@@ -85,11 +93,12 @@ public class LibreOfficeConversionStrategy implements ConversionStrategy {
 
     /**
      * {@inheritDoc}
-     * <p>LibreOffice 프로세스 크래시 시 지수 백오프로 최대 2회 재시도한다.</p>
+     * <p>LibreOffice 프로세스를 온디맨드로 시작하고, 변환 완료 후 유휴 타이머를 재설정한다.
+     * 프로세스 크래시 시 지수 백오프로 최대 2회 재시도한다.</p>
      */
     @Override
     public void convert(Path source, Path target, ConversionOptions options) throws ConversionException {
-        if (documentConverter == null) {
+        if (lazyDocumentConverter == null) {
             throw new ConversionException(ConversionException.CONVERSION_FAILED,
                     "LibreOffice is not available. Please install LibreOffice and enable jodconverter.");
         }
@@ -111,10 +120,15 @@ public class LibreOfficeConversionStrategy implements ConversionStrategy {
                     Thread.sleep(backoffMs);
                 }
 
-                documentConverter.convert(source.toFile())
-                        .to(target.toFile())
-                        .as(targetDocFormat)
-                        .execute();
+                DocumentConverter converter = lazyDocumentConverter.acquire();
+                try {
+                    converter.convert(source.toFile())
+                            .to(target.toFile())
+                            .as(targetDocFormat)
+                            .execute();
+                } finally {
+                    lazyDocumentConverter.release();
+                }
 
                 return;
             } catch (OfficeException e) {
@@ -134,6 +148,9 @@ public class LibreOfficeConversionStrategy implements ConversionStrategy {
 
     /**
      * FileFormat에 대응하는 jodconverter DocumentFormat을 반환한다.
+     *
+     * @param format 변환 대상 파일 포맷
+     * @return DocumentFormat 인스턴스 (매핑 없으면 null)
      */
     private DocumentFormat getDocumentFormat(FileFormat format) {
         String extension = FORMAT_EXTENSION_MAP.get(format);
@@ -142,5 +159,4 @@ public class LibreOfficeConversionStrategy implements ConversionStrategy {
         }
         return DefaultDocumentFormatRegistry.getFormatByExtension(extension);
     }
-
 }
