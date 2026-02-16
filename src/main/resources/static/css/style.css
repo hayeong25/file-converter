@@ -14,13 +14,33 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 0;
+}
+
+/* ===== Page Wrapper (Ad + Content) ===== */
+.page-wrapper {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 24px;
+    width: 100%;
+    max-width: 740px;
+    padding: 24px 16px;
+}
+
+.ad-left {
+    flex-shrink: 0;
+    width: 160px;
+    min-height: 600px;
+    position: sticky;
+    top: 24px;
 }
 
 /* ===== Layout ===== */
 .container {
     width: 100%;
     max-width: 520px;
-    padding: 24px 16px;
+    padding: 0;
 }
 
 header {
@@ -308,8 +328,18 @@ footer p {
 }
 
 /* ===== Responsive ===== */
+@media (max-width: 768px) {
+    .ad-left {
+        display: none;
+    }
+
+    .page-wrapper {
+        max-width: 520px;
+    }
+}
+
 @media (max-width: 560px) {
-    .container {
+    .page-wrapper {
         padding: 16px 12px;
     }
 
