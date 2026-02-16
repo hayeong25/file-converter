@@ -89,30 +89,45 @@ public class HtmlToPdfStrategy implements ConversionStrategy {
         }
     }
 
+    /** CSS에서 사용하는 폰트 패밀리 이름 목록 */
+    private static final String[] CSS_FONT_FAMILIES = {
+            "Malgun Gothic", "Noto Sans CJK KR", "sans-serif"
+    };
+
     /**
      * 시스템에 설치된 CJK 폰트를 PDF 렌더러에 등록한다.
+     * <p>CSS font-family에서 사용하는 모든 이름에 대해 폰트를 등록하여
+     * OpenHTMLToPDF가 CJK 글리프를 정상적으로 렌더링할 수 있도록 한다.</p>
      */
     private void registerSystemFonts(PdfRendererBuilder builder) {
-        // Windows 폰트 경로
-        String[] fontPaths = {
-                "C:/Windows/Fonts/malgun.ttf",      // 맑은 고딕
-                "C:/Windows/Fonts/malgunbd.ttf",     // 맑은 고딕 Bold
-                "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc", // Linux Noto CJK
-                "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
+        String[][] fontConfigs = {
+                {"C:/Windows/Fonts/malgun.ttf", "400"},       // 맑은 고딕 Regular
+                {"C:/Windows/Fonts/malgunbd.ttf", "700"},     // 맑은 고딕 Bold
+                {"/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc", "400"},
+                {"/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "400"}
         };
 
-        for (String fontPath : fontPaths) {
-            Path path = Path.of(fontPath);
-            if (Files.exists(path)) {
-                try {
-                    builder.useFont(path.toFile(), "sans-serif");
-                    log.debug("Registered CJK font: {}", fontPath);
-                    return;
-                } catch (Exception e) {
-                    log.warn("Failed to register font: {}", fontPath, e);
+        boolean fontRegistered = false;
+
+        for (String[] config : fontConfigs) {
+            Path path = Path.of(config[0]);
+            int weight = Integer.parseInt(config[1]);
+            if (!Files.exists(path)) {
+                continue;
+            }
+            try {
+                for (String family : CSS_FONT_FAMILIES) {
+                    builder.useFont(path.toFile(), family, weight, PdfRendererBuilder.FontStyle.NORMAL, true);
                 }
+                log.debug("Registered CJK font: {} (weight: {})", config[0], weight);
+                fontRegistered = true;
+            } catch (Exception e) {
+                log.warn("Failed to register font: {}", config[0], e);
             }
         }
-        log.warn("No CJK font found. CJK text may not render correctly in PDF.");
+
+        if (!fontRegistered) {
+            log.warn("No CJK font found. CJK text may not render correctly in PDF.");
+        }
     }
 }
