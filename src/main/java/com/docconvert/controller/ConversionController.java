@@ -98,6 +98,7 @@ public class ConversionController {
         FileFormat source = FileFormat.fromExtension(sourceFormat);
 
         List<FormatInfo> targets = Arrays.stream(FileFormat.values())
+                .filter(target -> target != source && !target.getMimeType().equals(source.getMimeType()))
                 .filter(target -> {
                     try {
                         strategyFactory.getStrategy(source, target);

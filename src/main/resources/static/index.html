@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocConvert - File Format Converter</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>DocConvert</h1>
+        <p class="subtitle">Drag & Drop your file to convert</p>
+    </header>
+
+    <main class="card">
+        <!-- Step 1: File Upload -->
+        <div id="uploadSection">
+            <div id="dropZone" class="drop-zone">
+                <div class="drop-zone-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                </div>
+                <p class="drop-zone-text">Click or drag file here</p>
+                <p class="drop-zone-hint">Max 200MB</p>
+                <input type="file" id="fileInput" hidden>
+            </div>
+        </div>
+
+        <!-- Step 2: File Info + Format Selection -->
+        <div id="convertSection" class="hidden">
+            <div class="file-info">
+                <div class="file-info-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                </div>
+                <div class="file-info-detail">
+                    <span id="fileName" class="file-name"></span>
+                    <span id="fileSize" class="file-size"></span>
+                </div>
+                <button id="removeFileBtn" class="btn-icon" title="Remove file">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="format-selection">
+                <label for="targetFormat">Convert to</label>
+                <select id="targetFormat" disabled>
+                    <option value="">Loading formats...</option>
+                </select>
+            </div>
+
+            <button id="convertBtn" class="btn-primary" disabled>Convert</button>
+        </div>
+
+        <!-- Step 3: Loading -->
+        <div id="loadingSection" class="hidden">
+            <div class="spinner"></div>
+            <p class="loading-text">Converting...</p>
+        </div>
+
+        <!-- Step 4: Result -->
+        <div id="resultSection" class="hidden">
+            <div class="result-success">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+                <p class="result-text">Conversion Complete!</p>
+                <p id="resultInfo" class="result-info"></p>
+                <button id="downloadBtn" class="btn-primary">Download</button>
+                <button id="newConvertBtn" class="btn-secondary">Convert Another File</button>
+            </div>
+        </div>
+
+        <!-- Error -->
+        <div id="errorSection" class="hidden">
+            <div class="result-error">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                </svg>
+                <p id="errorMessage" class="error-text"></p>
+                <button id="retryBtn" class="btn-secondary">Try Again</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Supported: DOCX, PDF, XLSX, PNG, JPG, MD, HTML and more</p>
+    </footer>
+</div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
