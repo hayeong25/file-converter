@@ -51,7 +51,7 @@ public class GlobalExceptionHandler {
                 .message("File upload size exceeds the maximum allowed limit")
                 .build();
 
-        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(response);
+        return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).body(response);
     }
 
     /**
@@ -78,8 +78,8 @@ public class GlobalExceptionHandler {
     private HttpStatus mapToHttpStatus(String errorCode) {
         return switch (errorCode) {
             case ConversionException.UNSUPPORTED_FORMAT -> HttpStatus.BAD_REQUEST;
-            case ConversionException.FILE_TOO_LARGE -> HttpStatus.PAYLOAD_TOO_LARGE;
-            case ConversionException.VALIDATION_FAILED -> HttpStatus.UNPROCESSABLE_ENTITY;
+            case ConversionException.FILE_TOO_LARGE -> HttpStatus.CONTENT_TOO_LARGE;
+            case ConversionException.VALIDATION_FAILED -> HttpStatus.UNPROCESSABLE_CONTENT;
             case ConversionException.TIMEOUT -> HttpStatus.GATEWAY_TIMEOUT;
             case ConversionException.CONVERSION_FAILED -> HttpStatus.INTERNAL_SERVER_ERROR;
             default -> HttpStatus.INTERNAL_SERVER_ERROR;

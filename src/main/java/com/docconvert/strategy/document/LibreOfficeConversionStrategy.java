@@ -10,7 +10,6 @@ import org.jodconverter.core.document.DefaultDocumentFormatRegistry;
 import org.jodconverter.core.document.DocumentFormat;
 import org.jodconverter.core.office.OfficeException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Path;
@@ -69,11 +68,10 @@ public class LibreOfficeConversionStrategy implements ConversionStrategy {
             Map.entry(FileFormat.EPUB, "epub")
     );
 
-    @Nullable
     private final DocumentConverter documentConverter;
 
     @Autowired
-    public LibreOfficeConversionStrategy(@Nullable @Autowired(required = false) DocumentConverter documentConverter) {
+    public LibreOfficeConversionStrategy(@Autowired(required = false) DocumentConverter documentConverter) {
         this.documentConverter = documentConverter;
     }
 
