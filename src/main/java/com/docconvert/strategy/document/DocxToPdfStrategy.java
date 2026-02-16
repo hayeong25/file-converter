@@ -22,6 +22,8 @@ import org.apache.poi.xwpf.usermodel.XWPFTableRow;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+import com.docconvert.util.ConversionUtils;
+
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -132,7 +134,7 @@ public class DocxToPdfStrategy implements ConversionStrategy {
         // 텍스트 처리
         String text = run.getText(0);
         if (text != null && !text.isEmpty()) {
-            String escaped = escapeHtml(text);
+            String escaped = ConversionUtils.escapeHtml(text);
             escaped = applyTextFormatting(escaped, run);
             sb.append(escaped);
         }
@@ -211,7 +213,7 @@ public class DocxToPdfStrategy implements ConversionStrategy {
 
             for (XWPFTableCell cell : row.getTableCells()) {
                 sb.append("<").append(cellTag).append(">");
-                sb.append(escapeHtml(cell.getText()));
+                sb.append(ConversionUtils.escapeHtml(cell.getText()));
                 sb.append("</").append(cellTag).append(">");
             }
 
@@ -267,17 +269,6 @@ public class DocxToPdfStrategy implements ConversionStrategy {
             case "tiff", "tif" -> "image/tiff";
             default -> "image/png";
         };
-    }
-
-    /**
-     * HTML 특수 문자를 이스케이프한다.
-     */
-    private String escapeHtml(String text) {
-        if (text == null || text.isEmpty()) return "";
-        return text.replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-                .replace("\"", "&quot;");
     }
 
     /**

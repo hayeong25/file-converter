@@ -11,6 +11,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 
 /**
  * ICU4J를 사용하여 파일의 문자 인코딩을 감지하는 서비스.
@@ -41,7 +42,7 @@ public class EncodingDetectionService {
             }
 
             byte[] data = (bytesRead < DETECTION_BUFFER_SIZE)
-                    ? java.util.Arrays.copyOf(buffer, bytesRead)
+                    ? Arrays.copyOf(buffer, bytesRead)
                     : buffer;
 
             CharsetDetector detector = new CharsetDetector();

@@ -4,13 +4,12 @@ import com.docconvert.model.ConversionException;
 import com.docconvert.model.ConversionOptions;
 import com.docconvert.model.FileFormat;
 import com.docconvert.strategy.ConversionStrategy;
+import com.docconvert.util.ConversionUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
 import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DataFormatter;
-import org.apache.poi.ss.usermodel.DateUtil;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -63,7 +62,7 @@ public class XlsxToCsvStrategy implements ConversionStrategy {
                 for (Row row : sheet) {
                     for (int cn = 0; cn < row.getLastCellNum(); cn++) {
                         Cell cell = row.getCell(cn, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
-                        printer.print(getCellValueAsString(cell));
+                        printer.print(ConversionUtils.getCellValueAsString(cell, dataFormatter));
                     }
                     printer.println();
                 }
@@ -78,32 +77,4 @@ public class XlsxToCsvStrategy implements ConversionStrategy {
         }
     }
 
-    /**
-     * 셀 값을 문자열로 변환한다.
-     */
-    private String getCellValueAsString(Cell cell) {
-        if (cell == null) {
-            return "";
-        }
-        CellType cellType = cell.getCellType();
-        if (cellType == CellType.FORMULA) {
-            cellType = cell.getCachedFormulaResultType();
-        }
-        return switch (cellType) {
-            case STRING -> cell.getStringCellValue();
-            case NUMERIC -> {
-                if (DateUtil.isCellDateFormatted(cell)) {
-                    yield dataFormatter.formatCellValue(cell);
-                }
-                double value = cell.getNumericCellValue();
-                if (value == Math.floor(value) && !Double.isInfinite(value)) {
-                    yield String.valueOf((long) value);
-                }
-                yield String.valueOf(value);
-            }
-            case BOOLEAN -> String.valueOf(cell.getBooleanCellValue());
-            case BLANK -> "";
-            default -> dataFormatter.formatCellValue(cell);
-        };
-    }
 }

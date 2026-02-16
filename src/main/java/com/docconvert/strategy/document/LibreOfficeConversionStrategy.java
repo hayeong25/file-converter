@@ -4,6 +4,7 @@ import com.docconvert.model.ConversionException;
 import com.docconvert.model.ConversionOptions;
 import com.docconvert.model.FileFormat;
 import com.docconvert.strategy.ConversionStrategy;
+import com.docconvert.util.ConversionUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.jodconverter.core.DocumentConverter;
 import org.jodconverter.core.document.DefaultDocumentFormatRegistry;
@@ -96,7 +97,7 @@ public class LibreOfficeConversionStrategy implements ConversionStrategy {
         }
 
         FileFormat targetFormat = FileFormat.fromExtension(
-                getFileExtension(target.getFileName().toString()));
+                ConversionUtils.getFileExtension(target.getFileName().toString()));
 
         DocumentFormat targetDocFormat = getDocumentFormat(targetFormat);
         if (targetDocFormat == null) {
@@ -148,11 +149,4 @@ public class LibreOfficeConversionStrategy implements ConversionStrategy {
         return DefaultDocumentFormatRegistry.getFormatByExtension(extension);
     }
 
-    /**
-     * 파일명에서 확장자를 추출한다.
-     */
-    private String getFileExtension(String filename) {
-        int dotIndex = filename.lastIndexOf('.');
-        return (dotIndex >= 0) ? filename.substring(dotIndex + 1) : "";
-    }
 }

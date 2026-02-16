@@ -5,12 +5,11 @@ import com.docconvert.model.ConversionOptions;
 import com.docconvert.model.FileFormat;
 import com.docconvert.strategy.ConversionStrategy;
 import com.docconvert.strategy.text.HtmlToPdfStrategy;
+import com.docconvert.util.ConversionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DataFormatter;
-import org.apache.poi.ss.usermodel.DateUtil;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -65,7 +64,7 @@ public class XlsxToPdfStrategy implements ConversionStrategy {
                 }
 
                 if (sheetCount > 1) {
-                    htmlBuilder.append("<h2>").append(escapeHtml(sheet.getSheetName())).append("</h2>\n");
+                    htmlBuilder.append("<h2>").append(ConversionUtils.escapeHtml(sheet.getSheetName())).append("</h2>\n");
                 }
 
                 htmlBuilder.append(buildSheetHtml(sheet));
@@ -79,9 +78,6 @@ public class XlsxToPdfStrategy implements ConversionStrategy {
             log.info("XLSX/XLS converted to PDF: {} -> {}", source, target);
         } catch (ConversionException e) {
             throw e;
-        } catch (IOException e) {
-            throw new ConversionException(ConversionException.CONVERSION_FAILED,
-                    "XLSX to PDF conversion failed: " + e.getMessage(), e);
         } catch (Exception e) {
             throw new ConversionException(ConversionException.CONVERSION_FAILED,
                     "XLSX to PDF conversion failed: " + e.getMessage(), e);
@@ -139,7 +135,7 @@ public class XlsxToPdfStrategy implements ConversionStrategy {
                 sb.append(">");
 
                 Cell cell = (row != null) ? row.getCell(colIdx) : null;
-                sb.append(escapeHtml(getCellValueAsString(cell)));
+                sb.append(ConversionUtils.escapeHtml(ConversionUtils.getCellValueAsString(cell, dataFormatter)));
 
                 sb.append("</").append(cellTag).append(">");
             }
@@ -162,46 +158,6 @@ public class XlsxToPdfStrategy implements ConversionStrategy {
             }
         }
         return maxCol;
-    }
-
-    /**
-     * 셀 값을 문자열로 변환한다.
-     */
-    private String getCellValueAsString(Cell cell) {
-        if (cell == null) {
-            return "";
-        }
-        CellType cellType = cell.getCellType();
-        if (cellType == CellType.FORMULA) {
-            cellType = cell.getCachedFormulaResultType();
-        }
-        return switch (cellType) {
-            case STRING -> cell.getStringCellValue();
-            case NUMERIC -> {
-                if (DateUtil.isCellDateFormatted(cell)) {
-                    yield dataFormatter.formatCellValue(cell);
-                }
-                double value = cell.getNumericCellValue();
-                if (value == Math.floor(value) && !Double.isInfinite(value)) {
-                    yield String.valueOf((long) value);
-                }
-                yield String.valueOf(value);
-            }
-            case BOOLEAN -> String.valueOf(cell.getBooleanCellValue());
-            case BLANK -> "";
-            default -> dataFormatter.formatCellValue(cell);
-        };
-    }
-
-    /**
-     * HTML 특수 문자를 이스케이프한다.
-     */
-    private String escapeHtml(String text) {
-        if (text == null || text.isEmpty()) return "";
-        return text.replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-                .replace("\"", "&quot;");
     }
 
     /**

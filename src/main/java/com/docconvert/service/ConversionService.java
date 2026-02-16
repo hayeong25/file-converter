@@ -14,8 +14,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
@@ -179,7 +181,8 @@ public class ConversionService {
     }
 
     /**
-     * 파일의 SHA-256 체크섬을 계산한다.
+     * 파일의 SHA-256 체크섬을 스트리밍 방식으로 계산한다.
+     * <p>파일 전체를 메모리에 로드하지 않으므로 대용량 파일에도 안전하다.</p>
      *
      * @param path 체크섬을 계산할 파일 경로
      * @return 16진수 SHA-256 해시 문자열
@@ -187,9 +190,15 @@ public class ConversionService {
      */
     private String sha256(Path path) throws IOException {
         try {
-            byte[] fileBytes = Files.readAllBytes(path);
-            byte[] hash = MessageDigest.getInstance("SHA-256").digest(fileBytes);
-            return HexFormat.of().formatHex(hash);
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            try (InputStream is = Files.newInputStream(path);
+                 DigestInputStream dis = new DigestInputStream(is, digest)) {
+                byte[] buffer = new byte[8192];
+                while (dis.read(buffer) != -1) {
+                    // DigestInputStream이 자동으로 digest를 업데이트한다
+                }
+            }
+            return HexFormat.of().formatHex(digest.digest());
         } catch (NoSuchAlgorithmException e) {
             throw new RuntimeException("SHA-256 not available", e);
         }

@@ -5,6 +5,7 @@ import com.docconvert.model.ConversionOptions;
 import com.docconvert.model.FileFormat;
 import com.docconvert.service.EncodingDetectionService;
 import com.docconvert.strategy.ConversionStrategy;
+import com.docconvert.util.ConversionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -48,7 +49,7 @@ public class TxtToPdfStrategy implements ConversionStrategy {
             String text = Files.readString(source, encoding);
 
             // HTML로 래핑 (텍스트를 <pre> 태그로 감싸서 원본 레이아웃 보존)
-            String escapedText = escapeHtml(text);
+            String escapedText = ConversionUtils.escapeHtml(text);
             String html = wrapTextInHtml(escapedText);
 
             // HTML → PDF
@@ -61,17 +62,6 @@ public class TxtToPdfStrategy implements ConversionStrategy {
             throw new ConversionException(ConversionException.CONVERSION_FAILED,
                     "TXT to PDF conversion failed: " + e.getMessage(), e);
         }
-    }
-
-    /**
-     * HTML 특수 문자를 이스케이프한다.
-     */
-    private String escapeHtml(String text) {
-        return text.replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-                .replace("\"", "&quot;")
-                .replace("'", "&#39;");
     }
 
     /**

@@ -4,6 +4,7 @@ import com.docconvert.model.ConversionException;
 import com.docconvert.model.ConversionOptions;
 import com.docconvert.model.FileFormat;
 import com.docconvert.strategy.ConversionStrategy;
+import com.docconvert.util.ConversionUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -62,7 +63,7 @@ public class ImageConversionStrategy implements ConversionStrategy {
             }
 
             FileFormat targetFormat = FileFormat.fromExtension(
-                    getFileExtension(target.getFileName().toString()));
+                    ConversionUtils.getFileExtension(target.getFileName().toString()));
 
             // JPG/JPEG는 알파 채널을 지원하지 않으므로 RGB로 변환
             if (targetFormat == FileFormat.JPG || targetFormat == FileFormat.JPEG) {
@@ -171,11 +172,4 @@ public class ImageConversionStrategy implements ConversionStrategy {
         };
     }
 
-    /**
-     * 파일명에서 확장자를 추출한다.
-     */
-    private String getFileExtension(String filename) {
-        int dotIndex = filename.lastIndexOf('.');
-        return (dotIndex >= 0) ? filename.substring(dotIndex + 1) : "";
-    }
 }
