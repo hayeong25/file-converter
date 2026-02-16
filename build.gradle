@@ -33,8 +33,7 @@ dependencies {
     // LibreOffice 통합
     implementation 'org.jodconverter:jodconverter-local:4.4.7'
 
-    // PDF 처리
-    implementation 'org.apache.pdfbox:pdfbox:3.0.1'
+    // PDF 처리 (openhtmltopdf가 PDFBox 2.0.x를 내부적으로 관리)
     implementation 'com.openhtmltopdf:openhtmltopdf-pdfbox:1.0.10'
 
     // CSV

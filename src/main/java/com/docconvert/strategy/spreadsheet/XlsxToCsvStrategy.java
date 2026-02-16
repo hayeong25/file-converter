@@ -50,7 +50,7 @@ public class XlsxToCsvStrategy implements ConversionStrategy {
      */
     @Override
     public void convert(Path source, Path target, ConversionOptions options) throws ConversionException {
-        try (Workbook workbook = WorkbookFactory.create(source.toFile())) {
+        try (Workbook workbook = WorkbookFactory.create(source.toFile(), null, true)) {
             Sheet sheet = workbook.getSheetAt(0); // 첫 번째 시트만 변환
 
             try (BufferedWriter writer = new BufferedWriter(
