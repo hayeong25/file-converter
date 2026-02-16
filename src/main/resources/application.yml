@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: docconvert
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 200MB
+
+# 임시 파일 저장 경로
+docconvert:
+  temp-dir: ${java.io.tmpdir}/docconvert
+  cleanup-on-startup: true
