@@ -81,7 +81,6 @@ public class GlobalExceptionHandler {
             case ConversionException.FILE_TOO_LARGE -> HttpStatus.CONTENT_TOO_LARGE;
             case ConversionException.VALIDATION_FAILED -> HttpStatus.UNPROCESSABLE_CONTENT;
             case ConversionException.TIMEOUT -> HttpStatus.GATEWAY_TIMEOUT;
-            case ConversionException.CONVERSION_FAILED -> HttpStatus.INTERNAL_SERVER_ERROR;
             default -> HttpStatus.INTERNAL_SERVER_ERROR;
         };
     }

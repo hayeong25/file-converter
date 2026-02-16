@@ -78,7 +78,7 @@ public class ConversionService {
             executeWithTimeout(strategy, sourceFile, targetFile, options, timeoutSeconds);
 
             // 7. 변환 후 검증
-            validateOutput(targetFile, validated.targetFormat());
+            validateOutput(targetFile);
 
             // 8. 소스 무결성 재검증
             String postHash = sha256(sourceFile);
@@ -166,7 +166,7 @@ public class ConversionService {
     /**
      * 변환 출력 파일의 유효성을 검증한다.
      */
-    private void validateOutput(Path output, FileFormat targetFormat) throws IOException {
+    private void validateOutput(Path output) throws IOException {
         if (!Files.exists(output)) {
             throw new ConversionException(ConversionException.CONVERSION_FAILED,
                     "Output file was not created");

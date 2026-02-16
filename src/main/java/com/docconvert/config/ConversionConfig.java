@@ -39,10 +39,17 @@ public class ConversionConfig {
     public DocumentBuilderFactory secureDocumentBuilderFactory() throws ParserConfigurationException {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
 
-        // XXE 방지 설정
-        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-        factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
-        factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        // XXE 방지 설정 (XML 파서 기능 URI로, 실제 HTTP 요청이 아님)
+        @SuppressWarnings("HttpUrlsUsage")
+        String disallowDoctype = "http://apache.org/xml/features/disallow-doctype-decl";
+        @SuppressWarnings("HttpUrlsUsage")
+        String externalGeneralEntities = "http://xml.org/sax/features/external-general-entities";
+        @SuppressWarnings("HttpUrlsUsage")
+        String externalParameterEntities = "http://xml.org/sax/features/external-parameter-entities";
+
+        factory.setFeature(disallowDoctype, true);
+        factory.setFeature(externalGeneralEntities, false);
+        factory.setFeature(externalParameterEntities, false);
         factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
         factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
 
