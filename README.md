@@ -1,8 +1,10 @@
 # DocConvert
 
-Spring Boot 기반의 문서 포맷 변환 REST API 서비스.
+Spring Boot 기반의 무료 온라인 파일 변환 서비스.
 
-다양한 문서, 이미지, 스프레드시트, 텍스트 포맷 간의 변환을 단일 API로 제공한다.
+다양한 문서, 이미지, 스프레드시트, 텍스트 포맷 간의 변환을 웹 UI와 REST API로 제공한다.
+
+![DocConvert Main](src/main/resources/static/image/main.png)
 
 ---
 
@@ -45,7 +47,10 @@ Spring Boot 기반의 문서 포맷 변환 REST API 서비스.
 | TXT → PDF                    | OpenHTMLToPDF     |
 | XLSX/XLS → CSV               | Apache POI + Commons CSV |
 | CSV → XLSX                   | Commons CSV + Apache POI |
-| DOCX, DOC, PPTX, PPT, HWP, HWPX, RTF, ODT, ODP, EPUB → PDF | LibreOffice (jodconverter) |
+| DOCX → PDF                   | Apache POI + OpenHTMLToPDF |
+| PPTX → PDF                   | Apache POI + OpenHTMLToPDF |
+| XLSX/XLS → PDF               | Apache POI + OpenHTMLToPDF |
+| DOC, PPT, HWP, HWPX, RTF, ODT, ODP, EPUB → PDF | LibreOffice (jodconverter) |
 | PDF → DOCX                   | LibreOffice (jodconverter) |
 | XLS → XLSX, ODS → XLSX      | LibreOffice (jodconverter) |
 
@@ -54,42 +59,59 @@ Spring Boot 기반의 문서 포맷 변환 REST API 서비스.
 ## Project Structure
 
 ```
-src/main/java/com/docconvert/
-├── config/                          # Configuration
-│   ├── ConversionConfig.java        # Zip Bomb / XXE 방지 보안 설정
-│   ├── LibreOfficeConfig.java       # LibreOffice + jodconverter 설정
-│   └── WebConfig.java               # CORS 설정
-├── controller/                      # REST API
-│   ├── ConversionController.java    # 변환 엔드포인트
-│   ├── GlobalExceptionHandler.java  # 전역 예외 처리
-│   └── ErrorResponse.java           # 에러 응답 DTO
-├── model/                           # Domain Model
-│   ├── FileFormat.java              # 지원 포맷 열거형 (28 포맷)
-│   ├── ConversionOptions.java       # 변환 옵션
-│   ├── ConversionResult.java        # 변환 결과
-│   └── ConversionException.java     # 비즈니스 예외
-├── service/                         # Business Logic
-│   ├── ConversionService.java       # 변환 오케스트레이터
-│   ├── FileStorageService.java      # 임시 파일 관리
-│   └── EncodingDetectionService.java # 인코딩 자동 감지
-├── strategy/                        # Strategy Pattern
-│   ├── ConversionStrategy.java      # 변환 전략 인터페이스
-│   ├── ConversionStrategyFactory.java # 전략 팩토리
-│   ├── document/
-│   │   └── LibreOfficeConversionStrategy.java
-│   ├── image/
-│   │   └── ImageConversionStrategy.java
-│   ├── spreadsheet/
-│   │   ├── XlsxToCsvStrategy.java
-│   │   └── CsvToXlsxStrategy.java
-│   └── text/
-│       ├── MarkdownToHtmlStrategy.java
-│       ├── HtmlToPdfStrategy.java
-│       ├── MarkdownToPdfStrategy.java
-│       └── TxtToPdfStrategy.java
-└── util/                            # Utilities
-    ├── TempFileManager.java         # 임시 파일 라이프사이클 관리
-    └── FileValidator.java           # 파일 검증 (크기, 매직바이트, 무독화)
+src/main/
+├── java/com/docconvert/
+│   ├── config/                          # Configuration
+│   │   ├── ConversionConfig.java        # Zip Bomb / XXE 방지 보안 설정
+│   │   ├── LazyDocumentConverter.java   # LibreOffice 지연 시작 래퍼
+│   │   ├── LibreOfficeConfig.java       # LibreOffice + jodconverter 설정
+│   │   └── WebConfig.java               # CORS 설정
+│   ├── controller/                      # REST API
+│   │   ├── ConversionController.java    # 변환 엔드포인트
+│   │   ├── GlobalExceptionHandler.java  # 전역 예외 처리
+│   │   └── ErrorResponse.java           # 에러 응답 DTO
+│   ├── model/                           # Domain Model
+│   │   ├── FileFormat.java              # 지원 포맷 열거형 (28 포맷)
+│   │   ├── ConversionOptions.java       # 변환 옵션
+│   │   ├── ConversionResult.java        # 변환 결과
+│   │   └── ConversionException.java     # 비즈니스 예외
+│   ├── scheduler/                       # Scheduler
+│   │   └── HealthCheckScheduler.java    # 헬스 체크 스케줄러
+│   ├── service/                         # Business Logic
+│   │   ├── ConversionService.java       # 변환 오케스트레이터
+│   │   ├── FileStorageService.java      # 임시 파일 관리
+│   │   └── EncodingDetectionService.java # 인코딩 자동 감지
+│   ├── strategy/                        # Strategy Pattern
+│   │   ├── ConversionStrategy.java      # 변환 전략 인터페이스
+│   │   ├── ConversionStrategyFactory.java # 전략 팩토리
+│   │   ├── document/
+│   │   │   ├── DocxToPdfStrategy.java   # DOCX → PDF (Apache POI)
+│   │   │   ├── PptxToPdfStrategy.java   # PPTX → PDF (Apache POI)
+│   │   │   └── LibreOfficeConversionStrategy.java
+│   │   ├── image/
+│   │   │   └── ImageConversionStrategy.java
+│   │   ├── spreadsheet/
+│   │   │   ├── XlsxToCsvStrategy.java
+│   │   │   ├── XlsxToPdfStrategy.java   # XLSX → PDF (Apache POI)
+│   │   │   └── CsvToXlsxStrategy.java
+│   │   └── text/
+│   │       ├── MarkdownToHtmlStrategy.java
+│   │       ├── HtmlToPdfStrategy.java
+│   │       ├── MarkdownToPdfStrategy.java
+│   │       └── TxtToPdfStrategy.java
+│   └── util/                            # Utilities
+│       ├── TempFileManager.java         # 임시 파일 라이프사이클 관리
+│       ├── ConversionUtils.java         # 변환 공통 유틸리티
+│       └── FileValidator.java           # 파일 검증 (크기, 매직바이트, 무독화)
+└── resources/
+    ├── static/                          # Web UI
+    │   ├── index.html                   # 메인 페이지
+    │   ├── css/style.css                # 스타일시트
+    │   ├── js/app.js                    # 클라이언트 로직
+    │   ├── favicon.svg                  # 파비콘
+    │   ├── robots.txt                   # 크롤러 설정
+    │   └── sitemap.xml                  # 사이트맵
+    └── application.yml                  # 애플리케이션 설정
 ```
 
 ---
@@ -147,7 +169,7 @@ curl http://localhost:8080/api/formats/docx/targets
 ./gradlew bootRun
 ```
 
-서버 기동 후 `http://localhost:8080` 에서 API를 사용할 수 있다.
+서버 기동 후 `http://localhost:8080` 에서 웹 UI 및 API를 사용할 수 있다.
 
 ### Configuration
 
@@ -195,6 +217,7 @@ jodconverter:
 
 - **Strategy Pattern** - 포맷별 변환 로직을 독립된 전략 클래스로 분리. `ConversionStrategyFactory`가 소스-타겟 조합에 맞는 전략을 자동 선택.
 - **Pipeline** - 입력 검증 → 임시 저장 → 체크섬 계산 → 전략 선택 → 변환 수행 (타임아웃 적용) → 출력 검증 → 무결성 재검증 → 스트리밍 응답 → 정리
+- **Lazy Start** - LibreOffice를 첫 변환 요청 시 지연 시작하여 메모리 사용량 절감
 - **Graceful Degradation** - LibreOffice 미설치 시 해당 변환만 비활성화, 나머지 기능은 정상 동작
 - **Retry with Backoff** - LibreOffice 프로세스 크래시 시 지수 백오프로 최대 2회 재시도
 - **인코딩 자동 감지** - ICU4J를 사용하여 텍스트 파일의 인코딩을 자동 감지 (CJK 호환)
